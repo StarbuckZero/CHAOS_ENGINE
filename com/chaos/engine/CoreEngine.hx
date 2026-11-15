@@ -97,8 +97,13 @@ class CoreEngine extends Sprite
         });
 
         #if sys
-        // Resolve project.json and asset paths beside the executable, regardless of launch directory.
-        Sys.setCwd(Path.directory(Sys.programPath()));
+        // macOS bundles store project files in Resources; other desktop builds use the executable directory.
+        var projectDirectory = Path.directory(Sys.programPath());
+        #if mac
+        var resources = Path.normalize(Path.join([projectDirectory, "..", "Resources"]));
+        if (sys.FileSystem.exists(Path.join([resources, "project.json"]))) projectDirectory = resources;
+        #end
+        Sys.setCwd(projectDirectory);
         var projectData = File.getContent("project.json");
         #if desktop
         configureWindow(haxe.Json.parse(projectData).runtime);
